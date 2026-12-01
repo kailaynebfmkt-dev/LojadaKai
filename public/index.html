@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kai Nails e Store · Loja de Beleza em Tramandaí</title>
+  <meta name="description" content="Maquiagem, skincare, body splash e perfumes. Peça pelo site: tele-entrega em Tramandaí por R$ 5,00 ou retirada em Nova Tramandaí.">
+  <meta name="theme-color" content="#5c0a17">
+  <meta property="og:title" content="Kai Nails e Store">
+  <meta property="og:description" content="Catálogo de beleza com tele-entrega em Tramandaí.">
+  <meta property="og:image" content="/img/compartilhar.png">
+  <link rel="icon" href="/img/icone.png">
+  <link rel="apple-touch-icon" href="/img/icone.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/estilo.css">
+</head>
+<body>
+  <header class="topo">
+    <a href="#inicio" class="marca">
+      <img src="/img/logo-p.webp" alt="" width="46" height="48">
+      <span><b>Kai Nails</b><small>e Store</small></span>
+    </a>
+    <button class="btn-carrinho" id="abrir-carrinho" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7L6 8Zm3 0V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span>Carrinho</span>
+      <em id="contador">0</em>
+    </button>
+  </header>
+
+  <main id="inicio">
+    <section class="capa">
+      <p class="colecao">Coleção Dezembro 2026</p>
+      <img class="capa-logo" src="/img/logo.webp" alt="Kai Nails e Store">
+      <h1>Catálogo de Beleza</h1>
+      <p>Maquiagem, skincare, body splash e perfumes selecionados com carinho pra você.</p>
+      <ul class="vantagens">
+        <li>Tele-entrega em Tramandaí <b>R$ 5,00</b></li>
+        <li>Retirada na <b>Rua Sergipe, 1218</b></li>
+      </ul>
+    </section>
+
+    <nav class="filtros" aria-label="Categorias">
+      <label class="busca">
+        <span class="so-leitor">Buscar produto por nome, marca ou número</span>
+        <input type="search" id="busca" placeholder="Buscar por nome, marca ou número…" autocomplete="off">
+      </label>
+      <div class="chips" id="chips"></div>
+    </nav>
+
+    <p class="aviso" id="aviso" role="status" hidden></p>
+    <div id="catalogo" aria-live="polite"><p class="carregando">Carregando os produtos…</p></div>
+
+    <section class="condicoes">
+      <img src="/img/logo-p.webp" alt="" width="110" height="115" loading="lazy">
+      <h2>As melhores condições de pagamento</h2>
+      <p class="selo">Faço reservas</p>
+      <p>Chama no WhatsApp e garanta o seu: <a href="https://wa.me/5551999871257" target="_blank" rel="noopener"><b>(51) 99987-1257</b></a></p>
+    </section>
+  </main>
+
+  <footer>
+    <div>
+      <h2>Me siga no Instagram</h2>
+      <p>para acompanhar as novidades, lançamentos e sorteios.</p>
+      <a class="insta" href="https://www.instagram.com/kainaildesignerrs/" target="_blank" rel="noopener">@kainaildesignerrs</a>
+    </div>
+    <div>
+      <h3>Também por aqui</h3>
+      <p>Alongamento de unhas · Moda fitness e lingeries · Cosméticos</p>
+      <a href="https://wa.me/5551999871257" target="_blank" rel="noopener">WhatsApp (51) 99987-1257</a>
+      <p>Rua Sergipe, 1218 · Nova Tramandaí</p>
+    </div>
+    <a class="link-adm" href="/admin">Área da loja</a>
+  </footer>
+
+  <button class="barra-pedido" id="barra" type="button" hidden>
+    <span id="barra-qtd"></span><b id="barra-total"></b><span>Ver carrinho →</span>
+  </button>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <dialog class="gaveta" id="gaveta" aria-labelledby="gaveta-titulo">
+    <div class="gaveta-topo">
+      <h2 id="gaveta-titulo">Seu carrinho</h2>
+      <button type="button" class="fechar" data-fechar aria-label="Fechar">✕</button>
+    </div>
+
+    <div class="gaveta-corpo">
+      <section id="passo-carrinho">
+        <div id="itens"></div>
+        <div id="vazio" hidden>
+          <p>Seu carrinho está vazio 💕</p>
+          <button type="button" class="botao" data-fechar>Ver os produtos</button>
+          <p id="ultimo-pedido" hidden><a class="botao contorno" target="_blank" rel="noopener"></a></p>
+        </div>
+        <div id="resumo-carrinho">
+          <div class="linha total"><span>Subtotal</span><b id="subtotal"></b></div>
+          <button type="button" class="botao cheio" id="continuar">Finalizar pedido</button>
+        </div>
+      </section>
+
+      <form id="passo-dados" hidden novalidate>
+        <button type="button" class="voltar" id="voltar">← Voltar ao carrinho</button>
+
+        <label>Seu nome<input name="nome" required maxlength="80" autocomplete="name"></label>
+        <label>Seu WhatsApp (com DDD)<input name="telefone" required type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="(51) 90000-0000"></label>
+
+        <fieldset>
+          <legend>Como quer receber?</legend>
+          <label class="opcao"><input type="radio" name="entrega" value="tele"><span><b>Tele-entrega · R$ 5,00</b><small>Qualquer bairro de Tramandaí</small></span></label>
+          <label class="opcao"><input type="radio" name="entrega" value="retirada"><span><b>Retirar na loja · grátis</b><small>Rua Sergipe, 1218 · Nova Tramandaí</small></span></label>
+        </fieldset>
+
+        <fieldset id="endereco" hidden disabled>
+          <legend>Endereço da entrega · Tramandaí/RS</legend>
+          <div class="campos">
+            <label class="largo">Rua<input name="rua" required maxlength="120" autocomplete="address-line1"></label>
+            <label>Número<input name="numero" required maxlength="20"></label>
+          </div>
+          <label>Bairro<input name="bairro" required maxlength="80" autocomplete="address-level3"></label>
+          <label>Complemento (opcional)<input name="complemento" maxlength="100" autocomplete="address-line2"></label>
+          <label>Ponto de referência (opcional)<input name="referencia" maxlength="150"></label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Como prefere pagar?</legend>
+          <p class="nota">Nada é cobrado no site. O pagamento é combinado pelo WhatsApp.</p>
+          <div class="pagamentos">
+            <label><input type="radio" name="pagamento" value="pix"><span>Pix</span></label>
+            <label><input type="radio" name="pagamento" value="debito"><span>Débito</span></label>
+            <label><input type="radio" name="pagamento" value="credito"><span>Crédito</span></label>
+            <label><input type="radio" name="pagamento" value="entrega"><span id="rotulo-entrega">Na entrega</span></label>
+            <label><input type="radio" name="pagamento" value="outros"><span>Outros</span></label>
+          </div>
+          <label id="campo-troco" hidden>Precisa de troco? Para quanto? (opcional)<input name="troco" maxlength="40"></label>
+        </fieldset>
+
+        <label>Observação (opcional)<textarea name="obs" rows="2" maxlength="300" placeholder="Cor, tom, sabor, melhor horário…"></textarea></label>
+
+        <div class="valores">
+          <div class="linha"><span>Produtos</span><span id="f-subtotal"></span></div>
+          <div class="linha"><span>Entrega</span><span id="f-taxa"></span></div>
+          <div class="linha total"><span>Total</span><b id="f-total"></b></div>
+        </div>
+
+        <p class="erro" id="erro" role="alert" hidden></p>
+        <a class="botao contorno cheio" id="plano-b" target="_blank" rel="noopener" hidden>Enviar meu pedido direto no WhatsApp</a>
+        <button class="botao cheio" id="enviar">Fazer pedido</button>
+      </form>
+
+      <section id="passo-pronto" hidden>
+        <p class="festa" aria-hidden="true">🍒</p>
+        <h3>Pedido <span id="pronto-numero"></span> feito!</h3>
+        <p>Total: <b id="pronto-total"></b></p>
+        <p>Agora é só <b>enviar a mensagem no WhatsApp</b> para combinar o pagamento. Estamos abrindo para você…</p>
+        <a class="botao cheio zap" id="pronto-zap">Enviar no WhatsApp</a>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog class="zoom" id="zoom">
+    <button type="button" class="fechar" data-fechar aria-label="Fechar">✕</button>
+    <img id="zoom-img" alt="">
+    <p id="zoom-nome"></p>
+  </dialog>
+
+  <noscript><p class="aviso">Ative o JavaScript para ver a loja ou peça pelo WhatsApp (51) 99987-1257.</p></noscript>
+  <script type="module" src="/js/loja.js"></script>
+</body>
+</html>

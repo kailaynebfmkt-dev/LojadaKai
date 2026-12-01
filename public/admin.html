@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel · Kai Nails e Store</title>
+  <meta name="theme-color" content="#5c0a17">
+  <link rel="icon" href="/img/icone.png">
+  <link rel="apple-touch-icon" href="/img/icone.png">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/estilo.css">
+  <link rel="stylesheet" href="/css/admin.css">
+</head>
+<body>
+  <main class="login" id="login" hidden>
+    <img src="/img/logo.webp" alt="Kai Nails e Store">
+    <h1>Painel da loja</h1>
+    <form id="form-login">
+      <label>Código de acesso<input type="password" name="codigo" required autocomplete="current-password" autocapitalize="off" spellcheck="false"></label>
+      <p class="erro" id="erro-login" role="alert" hidden></p>
+      <button class="botao cheio">Entrar</button>
+    </form>
+    <p><a href="/">← Voltar para a loja</a></p>
+  </main>
+
+  <div id="painel" hidden>
+    <header class="topo">
+      <a href="/" class="marca"><img src="/img/logo-p.webp" alt="" width="46" height="48"><span><b>Painel</b><small>Kai Nails</small></span></a>
+      <div class="topo-acoes">
+        <button type="button" class="botao contorno" id="atualizar">Atualizar</button>
+        <button type="button" class="botao" id="sair">Sair</button>
+      </div>
+    </header>
+
+    <nav class="abas">
+      <button type="button" data-aba="pedidos" aria-pressed="true">Pedidos <em id="n-novos" hidden></em></button>
+      <button type="button" data-aba="produtos" aria-pressed="false">Produtos e estoque</button>
+    </nav>
+
+    <main class="area">
+      <section id="aba-pedidos">
+        <div class="numeros" id="numeros"></div>
+        <div class="barra-filtros">
+          <select id="filtro-status" aria-label="Filtrar por situação">
+            <option value="abertos">Em aberto (novos e pagos)</option>
+            <option value="">Todos</option>
+            <option value="novo">Novos</option>
+            <option value="pago">Pagos</option>
+            <option value="concluido">Concluídos</option>
+            <option value="cancelado">Cancelados</option>
+          </select>
+          <input type="search" id="busca-pedido" placeholder="Nº do pedido ou nome" aria-label="Buscar pedido">
+        </div>
+        <div id="pedidos"></div>
+      </section>
+
+      <section id="aba-produtos" hidden>
+        <form class="rapido" id="rapido">
+          <h2>Esgotar pelo número</h2>
+          <p>Digite um ou vários números separados por espaço ou vírgula. Ex.: 3, 12, 40</p>
+          <input id="numeros-rapido" inputmode="text" placeholder="Número do produto" aria-label="Números dos produtos">
+          <div>
+            <button class="botao" value="esgotar">Marcar esgotado</button>
+            <button class="botao contorno" value="voltar">Voltou ao estoque</button>
+          </div>
+        </form>
+        <div class="barra-filtros">
+          <select id="filtro-produto" aria-label="Filtrar produtos">
+            <option value="">Todos os produtos</option>
+            <option value="esgotados">Só esgotados</option>
+            <option value="ocultos">Ocultos</option>
+          </select>
+          <input type="search" id="busca-produto" placeholder="Nome, marca ou número" aria-label="Buscar produto">
+          <button type="button" class="botao" id="novo-produto">+ Novo produto</button>
+        </div>
+        <div id="produtos"></div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="editor" id="editor">
+    <form id="form-produto" novalidate>
+      <div class="gaveta-topo">
+        <h2 id="editor-titulo"></h2>
+        <button type="button" class="fechar" id="fechar-editor" aria-label="Fechar">✕</button>
+      </div>
+      <div class="editor-corpo">
+        <img id="previa" alt="Prévia da foto" hidden>
+        <label>Foto<input type="file" id="arquivo" accept="image/*"></label>
+        <label>Nome<input name="nome" maxlength="100"></label>
+        <label>Marca<input name="marca" maxlength="60"></label>
+        <label>Categoria<select name="categoria"></select></label>
+        <label>Preço em reais (deixe vazio para "Consulte o preço")<input name="preco" inputmode="decimal" placeholder="19,90"></label>
+        <label>Opções, separadas por vírgula (opcional)<input name="opcoes" placeholder="Ex.: Rosa, Nude, Vermelho"></label>
+        <p class="erro" id="erro-produto" role="alert" hidden></p>
+        <button class="botao cheio" id="salvar-produto">Salvar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status"></div>
+  <script type="module" src="/js/admin.js"></script>
+</body>
+</html>

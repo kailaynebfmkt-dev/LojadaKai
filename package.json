@@ -1,0 +1,7 @@
+{
+  "name": "kai-nails-store",
+  "private": true,
+  "type": "module",
+  "scripts": { "dev": "node dev/local.js" },
+  "engines": { "node": ">=20" }
+}

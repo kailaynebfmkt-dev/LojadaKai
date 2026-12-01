@@ -1,0 +1,5 @@
+.env
+.env*.local
+.dados/
+.vercel/
+node_modules/
