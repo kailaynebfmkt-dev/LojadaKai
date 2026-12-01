@@ -6,6 +6,22 @@
 .loja .marca { color: #ffe3e8; }
 .loja .marca small { color: var(--brilho); }
 .loja .btn-carrinho { background: linear-gradient(135deg, #d11a3d, #8d0b26); box-shadow: 0 4px 18px rgba(255, 60, 100, .38); }
+.topo-direita { display: flex; align-items: center; gap: 8px; }
+.btn-adm { display: flex; align-items: center; gap: 5px; height: 40px; padding: 0 13px; border: 1.5px solid rgba(242, 195, 164, .65); border-radius: 99px; color: #ffe3e8; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-decoration: none; }
+.btn-adm:hover { background: rgba(255, 220, 226, .14); }
+.btn-adm svg { width: 15px; height: 15px; }
+.loja .marca b { white-space: nowrap; }
+@media (max-width: 430px) {
+  .loja .topo { padding-inline: 10px; gap: 6px; }
+  .loja .marca { gap: 6px; }
+  .loja .marca small { letter-spacing: .18em; }
+  .loja .btn-carrinho span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 345px) {
+  .loja .marca img { width: 36px; height: auto; }
+  .loja .marca b { font-size: 17px; }
+  .btn-adm { padding: 0 10px; }
+}
 
 /* ---------- Abertura ---------- */
 .heroi { position: relative; overflow: hidden; isolation: isolate; text-align: center; color: #ffe9ed; padding: 30px 20px 54px; background: radial-gradient(120% 75% at 50% 28%, #8e0f2b 0%, #520817 45%, var(--noite) 100%); }
