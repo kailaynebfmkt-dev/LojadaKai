@@ -35,9 +35,6 @@ Pronto. Teste: entre em `/admin`, esgote um produto e veja na loja.
   Pago, Concluído ou Cancelado.
 - Marcar um pedido não altera o estoque: quando um produto acabar, esgote pelo número.
 
-⚠️ O **Nº 34 (Lip Gloss Borboleta 04#)** veio sem preço no catálogo. Ele aparece como
-"Consulte o preço". Para vender pelo site, coloque o preço em *Editar*.
-
 ## Testar no computador
 
 Crie um arquivo `.env` com `ADMIN_CODE=seu-codigo` e rode `npm run dev`
