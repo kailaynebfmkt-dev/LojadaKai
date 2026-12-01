@@ -1,4 +1,6 @@
 import { $, $$, api, dinheiro, doisDigitos, esc, guardar, semAcento } from './comum.js';
+import { brilhos, calmo, inclinar, revelar, voar } from './efeitos.js';
+import { criarPalco } from './palco3d.js';
 
 const WHATSAPP = '5551999871257';
 const zap = (msg) => `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(msg)}`;
@@ -9,9 +11,11 @@ const mensagemPedido = (numero, pagamento, entrega) =>
 
 let loja = { produtos: [], categorias: [], taxaTele: 500, online: true };
 let carrinho = guardar.ler('kai:carrinho', []);
+let aba = location.hash === '#moda' ? 'moda' : 'beleza';
 let categoria = '';
 let chaveEnvio = '';
 const escolhidas = {}; // opção marcada em cada produto
+const parciais = {}; // cor e tamanho marcados, quando a opção tem os dois
 
 const form = $('#passo-dados');
 const gaveta = $('#gaveta');
@@ -21,12 +25,16 @@ const disponivel = (p, opcao) =>
   p && !p.esgotado && p.preco != null &&
   (p.opcoes.length ? p.opcoes.includes(opcao) && !p.opcoesEsgotadas.includes(opcao) : !opcao);
 const semEstoque = (p) => p.esgotado || (p.opcoes.length > 0 && p.opcoesEsgotadas.length === p.opcoes.length);
+const abaDe = (p) => loja.categorias.find((c) => c.id === p.categoria)?.aba || 'beleza';
+const livres = (p) => p.opcoes.filter((o) => !p.opcoesEsgotadas.includes(o));
+const ehGrade = (p) => p.opcoes.length > 0 && p.opcoes.every((o) => o.split(' · ').length === 2);
+const rotuloPreco = (p) => (p.preco != null && p.opcoes.length && abaDe(p) === 'beleza' ? ' <small>cada</small>' : '');
 
 let tempoToast;
 function toast(msg) {
   const t = $('#toast');
   // Com o carrinho aberto o aviso precisa ficar dentro dele para aparecer por cima.
-  (gaveta.open ? gaveta : document.body).append(t);
+  ($('dialog[open]') || document.body).append(t);
   t.textContent = msg;
   t.classList.add('ver');
   clearTimeout(tempoToast);
@@ -34,31 +42,72 @@ function toast(msg) {
 }
 
 /* ---------- Catálogo ---------- */
+const botaoOpcao = (dados, texto, marcado, fora) =>
+  `<button type="button" ${dados} aria-pressed="${marcado}" ${fora ? 'disabled title="Esgotado"' : ''}>${esc(texto)}</button>`;
+
+const linhaOpcoes = (rotulo, botoes) =>
+  `<div class="variantes" role="group" aria-label="${rotulo || 'Opções'}">${rotulo ? `<span>${rotulo}</span>` : ''}${botoes}</div>`;
+
+function htmlOpcoes(p) {
+  if (!p.opcoes.length || semEstoque(p)) return '';
+  const disponiveis = livres(p);
+  // Só uma opção disponível: já vem marcada.
+  if (disponiveis.length === 1) escolhidas[p.id] = disponiveis[0];
+
+  if (!ehGrade(p)) {
+    const rotulo = abaDe(p) === 'moda' ? 'Tamanho' : '';
+    return `<div class="opcoes">${linhaOpcoes(rotulo, p.opcoes.map((o) =>
+      botaoOpcao(`data-opcao="${esc(o)}"`, o, escolhidas[p.id] === o, p.opcoesEsgotadas.includes(o))).join(''))}</div>`;
+  }
+
+  const pares = p.opcoes.map((o) => o.split(' · '));
+  const valores = [0, 1].map((i) => [...new Set(pares.map((x) => x[i]))]);
+  const marcado = (parciais[p.id] ||= ['', '']);
+  const livresPares = disponiveis.map((o) => o.split(' · '));
+  valores.forEach((lista, i) => {
+    const possiveis = lista.filter((v) => livresPares.some((x) => x[i] === v));
+    if (possiveis.length === 1) marcado[i] = possiveis[0];
+  });
+  const completa = `${marcado[0]} · ${marcado[1]}`;
+  escolhidas[p.id] = disponiveis.includes(completa) ? completa : '';
+
+  const cores = valores[0].map((cor) => botaoOpcao(`data-eixo="0" data-valor="${esc(cor)}"`, cor, marcado[0] === cor,
+    !livresPares.some((x) => x[0] === cor))).join('');
+  const tamanhos = valores[1].map((tam) => botaoOpcao(`data-eixo="1" data-valor="${esc(tam)}"`, tam, marcado[1] === tam,
+    !livresPares.some((x) => x[1] === tam && (!marcado[0] || x[0] === marcado[0])))).join('');
+  return `<div class="opcoes">${linhaOpcoes('Cor', cores)}${linhaOpcoes('Tamanho', tamanhos)}</div>`;
+}
+
+function htmlAcao(p) {
+  if (semEstoque(p)) return '<button type="button" class="botao" disabled>Esgotado</button>';
+  if (p.preco == null) {
+    return `<a class="botao contorno" target="_blank" rel="noopener" href="${esc(zap(`Oi! Qual o preço do produto Nº ${doisDigitos(p.id)} - ${p.nome}?`))}">Consultar</a>`;
+  }
+  return '<button type="button" class="botao" data-add>Adicionar</button>';
+}
+
 function cartao(p) {
   const fora = semEstoque(p);
   const n = doisDigitos(p.id);
-  const opcoes = p.opcoes.length && !fora
-    ? `<div class="variantes" role="group" aria-label="Escolha uma opção">${p.opcoes.map((o) => `
-        <button type="button" data-opcao="${esc(o)}" aria-pressed="${escolhidas[p.id] === o}" ${p.opcoesEsgotadas.includes(o) ? 'disabled title="Esgotado"' : ''}>${esc(o)}</button>`).join('')}</div>`
-    : '';
-  let acao;
-  if (fora) acao = '<button type="button" class="botao" disabled>Esgotado</button>';
-  else if (p.preco == null) acao = `<a class="botao contorno" target="_blank" rel="noopener" href="${esc(zap(`Oi! Qual o preço do produto Nº ${n} - ${p.nome}?`))}">Consultar</a>`;
-  else acao = '<button type="button" class="botao" data-add>Adicionar</button>';
 
-  return `<article class="card ${fora ? 'fora' : ''}" data-id="${p.id}">
-    <button type="button" class="foto" data-zoom aria-label="Ampliar foto de ${esc(p.nome)}">
+  const alto = p.foto.startsWith('/img/moda/t/');
+  const temVideo = p.midia?.some((m) => m.tipo === 'video');
+  const soVideo = temVideo && p.midia.every((m) => m.tipo === 'video');
+  const selo = soVideo ? 'Ver vídeo' : temVideo ? '3D + vídeo' : 'Ver em 3D';
+
+  return `<article class="card ${fora ? 'fora' : ''} ${alto ? 'alto' : ''}" data-id="${p.id}" data-revela="p${p.id}">
+    <button type="button" class="foto" data-ver aria-label="Abrir ${esc(p.nome)}">
       <img src="${esc(p.foto)}" alt="${esc(p.nome)}" loading="lazy" width="640" height="640">
-      <span class="num">Nº ${n}</span>${fora ? '<span class="faixa">Esgotado</span>' : ''}
+      <span class="num">Nº ${n}</span><span class="selo3d">${selo}</span>${fora ? '<span class="faixa">Esgotado</span>' : ''}
     </button>
     <div class="info">
       <h3>${esc(p.nome)}</h3>
       <p class="marca-p">${esc(p.marca)}</p>
-      ${opcoes}
+      ${htmlOpcoes(p)}
       ${p.preco == null
         ? '<p class="preco consulte">Consulte o preço</p>'
-        : `<p class="preco">${dinheiro(p.preco)}${p.opcoes.length ? ' <small>cada</small>' : ''}</p>`}
-      ${acao}
+        : `<p class="preco">${dinheiro(p.preco)}${rotuloPreco(p)}</p>`}
+      ${htmlAcao(p)}
     </div>
   </article>`;
 }
@@ -68,18 +117,20 @@ function desenharCatalogo() {
   const filtrados = loja.produtos.filter((p) => {
     if (/^\d+$/.test(termo)) return p.id === Number(termo);
     if (termo) return semAcento(`${p.nome} ${p.marca} ${p.opcoes.join(' ')}`).includes(termo);
-    return !categoria || p.categoria === categoria;
+    return abaDe(p) === aba && (!categoria || p.categoria === categoria);
   });
   $('#catalogo').innerHTML = loja.categorias.map((c) => {
     const ps = filtrados.filter((p) => p.categoria === c.id);
     if (!ps.length) return '';
-    return `<section class="categoria"><header><h2>${esc(c.nome)}</h2><p>${esc(c.sub)}</p></header>
+    return `<section class="categoria"><header data-revela="c${c.id}"><h2>${esc(c.nome)}</h2><p>${esc(c.sub)}</p></header>
       <div class="grade">${ps.map(cartao).join('')}</div></section>`;
   }).join('') || '<p class="nada">Nenhum produto encontrado 💕</p>';
+  revelar($('#catalogo'));
 }
 
 function desenharChips() {
-  $('#chips').innerHTML = [{ id: '', nome: 'Todos' }, ...loja.categorias]
+  $$('.abas-loja [data-aba]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.aba === aba));
+  $('#chips').innerHTML = [{ id: '', nome: 'Todos' }, ...loja.categorias.filter((c) => c.aba === aba)]
     .map((c) => `<button type="button" data-cat="${c.id}" aria-pressed="${categoria === c.id}">${esc(c.nome)}</button>`)
     .join('');
 }
@@ -97,6 +148,8 @@ function desenharCarrinho() {
   if (!loja.produtos.length) return;
   const qtd = carrinho.reduce((s, i) => s + i.qtd, 0);
   $('#contador').textContent = qtd;
+  $('#v-carrinho').hidden = !qtd;
+  $('#v-carrinho').textContent = `Carrinho (${qtd}) →`;
   $('#barra').hidden = !qtd;
   $('#barra-qtd').textContent = `${qtd} ${qtd === 1 ? 'item' : 'itens'}`;
   $('#barra-total').textContent = dinheiro(subtotal());
@@ -268,26 +321,212 @@ async function enviarPedido(ev) {
   }
 }
 
+/* ---------- Vitrine 3D ---------- */
+const vitrine = $('#vitrine');
+let palco; // criado no primeiro uso
+let naVitrine = 0;
+
+function desenharFicha() {
+  const p = produto(naVitrine);
+  const categoriaNome = loja.categorias.find((c) => c.id === p.categoria)?.nome || '';
+  $('#ficha').innerHTML = `
+    <p class="etiqueta">Nº ${doisDigitos(p.id)} · ${esc(categoriaNome)}</p>
+    <h2 id="v-nome">${esc(p.nome)}</h2>
+    <p class="etiqueta">${esc(p.marca)}</p>
+    ${htmlOpcoes(p)}
+    <p class="valor">${p.preco == null ? 'Consulte o preço' : dinheiro(p.preco)}${rotuloPreco(p)}</p>
+    ${htmlAcao(p).replace('>Adicionar<', '>Adicionar ao carrinho<')}`;
+}
+
+let midias = []; // fotos e vídeos do produto aberto
+const video = $('#v-video');
+
+function pararVideo() {
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+}
+
+function proporcao(valor) {
+  $('.quadro').style.setProperty('--prop', valor);
+  $('.quadro').classList.toggle('em-pe', valor < 1);
+}
+
+function fotoPlana(src, nome) {
+  $('#tela3d').hidden = true;
+  $('#arraste').hidden = true;
+  $('#foto-plana').hidden = false;
+  $('#foto-plana').src = src;
+  $('#foto-plana').alt = nome;
+}
+
+function mostrarMidia(indice) {
+  const p = produto(naVitrine);
+  const m = midias[indice];
+  $$('#miniaturas button').forEach((b, i) => b.setAttribute('aria-pressed', i === indice));
+  palco?.parar();
+  pararVideo();
+  $('#foto-plana').hidden = true;
+  $('#tela3d').hidden = true;
+  $('#arraste').hidden = true;
+  video.hidden = m.tipo !== 'video';
+  proporcao(m.prop);
+
+  if (m.tipo === 'video') {
+    video.poster = m.capa;
+    video.src = m.src;
+    video.setAttribute('aria-label', `Vídeo de ${p.nome}`);
+    video.controls = calmo;
+    if (!calmo) video.play().catch(() => { video.controls = true; });
+    return;
+  }
+
+  if (palco === undefined) {
+    try {
+      palco = criarPalco($('#tela3d'), { calmo });
+    } catch (e) {
+      console.warn(e);
+      palco = null;
+    }
+  }
+  if (!palco) return fotoPlana(m.src, p.nome); // celular sem 3D: mostra a foto grande
+  $('#tela3d').hidden = false;
+  $('#arraste').hidden = false;
+  $('#tela3d').setAttribute('aria-label', `${p.nome} em 3D`);
+  palco.mostrar(m.src, m.prof).catch((e) => { console.warn(e); fotoPlana(m.src, p.nome); });
+}
+
+function midiasDe(p) {
+  const doCatalogo = (p.midia || []).map((m) => ({ ...m, prop: 9 / 16 }));
+  if (doCatalogo.some((m) => m.tipo === 'foto')) return doCatalogo;
+  // Cosméticos e fotos enviadas pelo painel usam a foto quadrada.
+  const quadrada = {
+    tipo: 'foto', src: p.foto, prop: 1,
+    prof: p.foto.startsWith('/img/p/') ? p.foto.replace('/img/p/', '/img/d/') : '',
+  };
+  if (!doCatalogo.length) return [quadrada];
+  return p.foto.startsWith('/img/moda/') ? doCatalogo : [quadrada, ...doCatalogo];
+}
+
+function verProduto(id) {
+  const p = produto(id);
+  if (!p) return;
+  naVitrine = id;
+  desenharFicha();
+  $('.vitrine-corpo').scrollTop = 0;
+  if (!vitrine.open) vitrine.showModal();
+  midias = midiasDe(p);
+  $('#miniaturas').hidden = midias.length < 2;
+  $('#miniaturas').innerHTML = midias.map((m, i) => `
+    <button type="button" data-midia="${i}" aria-label="${m.tipo === 'video' ? 'Vídeo' : `Foto ${i + 1}`}">
+      <img src="${esc(m.tipo === 'video' ? m.capa : m.src)}" alt="">${m.tipo === 'video' ? '<span>▶</span>' : ''}
+    </button>`).join('');
+  mostrarMidia(0);
+}
+
+function trocarProduto(passos) {
+  const atual = produto(naVitrine);
+  const lista = loja.produtos.filter((p) => abaDe(p) === abaDe(atual));
+  const i = lista.findIndex((p) => p.id === naVitrine);
+  verProduto(lista[(i + passos + lista.length) % lista.length].id);
+}
+
+$('#miniaturas').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-midia]');
+  if (b) mostrarMidia(Number(b.dataset.midia));
+});
+video.addEventListener('click', () => (video.paused ? video.play() : video.pause()));
+
+function escolher(p, botao, onde) {
+  if (botao.dataset.opcao) {
+    escolhidas[p.id] = botao.dataset.opcao;
+  } else {
+    const marcado = (parciais[p.id] ||= ['', '']);
+    const eixo = Number(botao.dataset.eixo);
+    marcado[eixo] = botao.dataset.valor;
+    // Se a combinação não existe, limpa a outra escolha.
+    const outro = 1 - eixo;
+    if (marcado[outro] && !livres(p).includes(marcado.join(' · '))) marcado[outro] = '';
+  }
+  $('.opcoes', onde).outerHTML = htmlOpcoes(p);
+}
+
+function comprar(p, origem, destino) {
+  const opcao = p.opcoes.length ? escolhidas[p.id] : '';
+  if (!disponivel(p, opcao)) return toast(ehGrade(p) ? 'Escolha a cor e o tamanho 👆' : 'Escolha uma opção primeiro 👆');
+  adicionar(p.id, opcao);
+  voar(origem, destino(), p.foto);
+}
+
+$('#ficha').addEventListener('click', (ev) => {
+  const b = ev.target.closest('button');
+  const p = produto(naVitrine);
+  if (!b || !p) return;
+  if (b.dataset.opcao || b.dataset.eixo) {
+    escolher(p, b, $('#ficha'));
+    desenharCatalogo();
+  } else if ('add' in b.dataset) {
+    comprar(p, $('.quadro'), () => $('#v-carrinho'));
+  }
+});
+
+$$('[data-ir]').forEach((b) => b.addEventListener('click', () => trocarProduto(Number(b.dataset.ir))));
+vitrine.addEventListener('keydown', (ev) => {
+  if (ev.key === 'ArrowLeft') trocarProduto(-1);
+  if (ev.key === 'ArrowRight') trocarProduto(1);
+});
+vitrine.addEventListener('close', () => { palco?.parar(); pararVideo(); });
+$('#v-carrinho').addEventListener('click', () => { vitrine.close(); abrirCarrinho(); });
+
+/* Produtos flutuando em volta da logo */
+function desenharOrbita() {
+  $$('.orbita').forEach((el) => el.remove());
+  const escolhidos = [32, 107, 26, 102].map(produto).filter((p) => p && !semEstoque(p));
+  for (const p of loja.produtos) {
+    if (escolhidos.length >= 4) break;
+    if (!semEstoque(p) && !escolhidos.includes(p)) escolhidos.push(p);
+  }
+  $('#cena').insertAdjacentHTML('beforeend', escolhidos.map((p) => `
+    <button type="button" class="orbita" data-ver="${p.id}" aria-label="Ver ${esc(p.nome)} em 3D"><img src="${esc(p.foto)}" alt=""></button>`).join(''));
+}
+$('#cena').addEventListener('click', (ev) => {
+  const b = ev.target.closest('[data-ver]');
+  if (b) verProduto(Number(b.dataset.ver));
+});
+
 /* ---------- Eventos ---------- */
 $('#catalogo').addEventListener('click', (ev) => {
   const card = ev.target.closest('.card');
-  const botao = ev.target.closest('button');
-  if (!card || !botao) return;
+  if (!card) return;
   const p = produto(Number(card.dataset.id));
-  if (botao.dataset.opcao) {
-    escolhidas[p.id] = botao.dataset.opcao;
-    $$('[data-opcao]', card).forEach((b) => b.setAttribute('aria-pressed', b === botao));
-  } else if ('add' in botao.dataset) {
-    const opcao = p.opcoes.length ? escolhidas[p.id] : '';
-    if (!disponivel(p, opcao)) return toast('Escolha uma opção primeiro 👆');
-    adicionar(p.id, opcao);
-  } else if ('zoom' in botao.dataset) {
-    $('#zoom-img').src = p.foto;
-    $('#zoom-img').alt = p.nome;
-    $('#zoom-nome').textContent = `Nº ${doisDigitos(p.id)} · ${p.nome}`;
-    $('#zoom').showModal();
+  const botao = ev.target.closest('button');
+  if (!botao) {
+    if (ev.target.closest('.info h3')) verProduto(p.id);
+    return;
   }
+  if (botao.dataset.opcao || botao.dataset.eixo) escolher(p, botao, card);
+  else if ('add' in botao.dataset) comprar(p, $('.foto', card), () => $('#abrir-carrinho'));
+  else if ('ver' in botao.dataset) verProduto(p.id);
 });
+
+function irParaCatalogo(sempre) {
+  const topo = $('#inicio-catalogo').getBoundingClientRect().top + scrollY - 66;
+  if (sempre || scrollY > topo) scrollTo({ top: topo });
+}
+
+function mudarAba(nova) {
+  aba = nova;
+  categoria = '';
+  $('#busca').value = '';
+  history.replaceState(null, '', nova === 'moda' ? '#moda' : location.pathname + location.search);
+  desenharChips();
+  desenharCatalogo();
+}
+
+$$('[data-aba]').forEach((b) => b.addEventListener('click', () => {
+  mudarAba(b.dataset.aba);
+  irParaCatalogo(b.classList.contains('chamada'));
+}));
 
 $('#chips').addEventListener('click', (ev) => {
   const b = ev.target.closest('[data-cat]');
@@ -296,8 +535,7 @@ $('#chips').addEventListener('click', (ev) => {
   $('#busca').value = '';
   desenharChips();
   desenharCatalogo();
-  const topo = $('#catalogo').getBoundingClientRect().top + scrollY - 180;
-  if (scrollY > topo) scrollTo({ top: topo });
+  irParaCatalogo(false);
 });
 
 $('#busca').addEventListener('input', desenharCatalogo);
@@ -327,6 +565,7 @@ for (const d of $$('dialog')) {
 }
 
 /* ---------- Início ---------- */
+let ultimaOrbita = '';
 async function carregar() {
   try {
     loja = await api('/api/loja');
@@ -343,6 +582,16 @@ async function carregar() {
   carrinho = (Array.isArray(carrinho) ? carrinho : []).filter((i) => disponivel(produto(i.id), i.opcao) && i.qtd > 0);
   if (carrinho.length < antes) toast('Tiramos do carrinho um item que esgotou.');
   guardar.por('kai:carrinho', carrinho);
+  // Só refaz a abertura se algo mudou, para os produtos não "piscarem".
+  const assinatura = JSON.stringify(loja.produtos.map((p) => [p.id, p.foto, semEstoque(p)]));
+  if (assinatura !== ultimaOrbita) {
+    ultimaOrbita = assinatura;
+    desenharOrbita();
+  }
+  if (vitrine.open) {
+    if (produto(naVitrine)) desenharFicha();
+    else vitrine.close();
+  }
   desenharChips();
   desenharCatalogo();
   desenharCarrinho();
@@ -358,7 +607,11 @@ if (cliente) {
   }
 }
 atualizarValores();
+brilhos($('#brilhos-capa'));
+brilhos($('#brilhos-vitrine'), 34);
+inclinar($('#catalogo'));
 await carregar();
+if (location.hash === '#moda') irParaCatalogo(true);
 
 // Quem volta para a aba vê o estoque atualizado.
 document.addEventListener('visibilitychange', () => {

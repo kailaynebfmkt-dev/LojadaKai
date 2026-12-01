@@ -28,18 +28,13 @@ button { cursor: pointer; }
 .btn-carrinho svg { width: 19px; height: 19px; }
 .btn-carrinho em { font-style: normal; min-width: 24px; height: 24px; border-radius: 99px; background: #fff; color: var(--cereja); display: grid; place-items: center; padding: 0 5px; }
 
-.capa { text-align: center; padding: 28px 20px 24px; }
 .colecao { margin: 0; font-size: 11px; font-weight: 500; letter-spacing: .4em; text-transform: uppercase; color: var(--suave); }
 .colecao::before, .colecao::after { content: '✦'; color: var(--ouro); margin: 0 8px; letter-spacing: 0; font-size: 14px; }
-.capa-logo { width: min(300px, 70vw); margin: 14px auto 8px; animation: flutua 6s ease-in-out infinite; }
 @keyframes flutua { 50% { transform: translateY(-7px); } }
-.capa h1 { margin: 0; font: italic 700 clamp(38px, 9vw, 68px)/1.15 var(--serifa); color: var(--cereja); }
-.capa > p:not(.colecao) { max-width: 520px; margin: 10px auto 0; }
-.vantagens { list-style: none; padding: 0; margin: 18px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.vantagens li { background: #fff; border: 1px solid rgba(201, 138, 110, .6); border-radius: 99px; padding: 8px 16px; font-size: 13px; }
 
 .filtros { position: sticky; top: 66px; z-index: 15; background: var(--rosa); padding: 10px max(16px, calc((100% - 1100px) / 2)) 8px; border-bottom: 1px solid rgba(201, 138, 110, .35); }
 .busca input { width: 100%; border: 1px solid rgba(201, 138, 110, .6); border-radius: 99px; background: #fff; padding: 10px 18px; font-size: 16px; }
+.busca-area { padding: 18px max(16px, calc((100% - 1100px) / 2)) 4px; }
 .chips { display: flex; gap: 8px; overflow-x: auto; padding: 9px 2px 3px; scrollbar-width: none; }
 .chips button { flex: none; border: 1px solid rgba(201, 138, 110, .6); background: #fff; border-radius: 99px; padding: 7px 15px; font-size: 13px; font-weight: 500; }
 .chips button[aria-pressed='true'] { background: var(--cereja); border-color: var(--cereja); color: #fff; }
@@ -149,11 +144,6 @@ input[type='radio'] { accent-color: var(--cereja); width: 18px; height: 18px; fl
 .festa { font-size: 70px; margin: 0; }
 #passo-pronto h3 { font: italic 700 34px/1.2 var(--serifa); color: var(--cereja); margin: 8px 0; }
 .botao.zap { background: #11683a; border-color: #11683a; font-size: 16px; padding: 15px; }
-
-.zoom { width: min(640px, calc(100% - 24px)); border-radius: 20px; background: #fff; overflow: hidden; }
-.zoom img { width: 100%; max-height: 78vh; object-fit: contain; }
-.zoom p { margin: 0; padding: 14px 18px; text-align: center; font-weight: 600; }
-.zoom .fechar { position: absolute; top: 10px; right: 10px; box-shadow: var(--sombra); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }

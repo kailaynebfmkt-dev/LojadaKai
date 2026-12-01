@@ -10,7 +10,7 @@ process.chdir(raiz);
 if (existsSync('.env')) process.loadEnvFile('.env');
 
 const publico = join(raiz, 'public');
-const tipos = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' };
+const tipos = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.mp4': 'video/mp4' };
 const rotas = {};
 for (const nome of ['loja', 'admin', 'foto']) rotas[`/api/${nome}`] = (await import(`../api/${nome}.js`)).default;
 const cabecalhos = JSON.parse(readFileSync('vercel.json', 'utf8')).headers[0].headers;

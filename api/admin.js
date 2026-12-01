@@ -48,7 +48,7 @@ function dadosDoProduto(d) {
   if (!CATEGORIAS.some((c) => c.id === d.categoria)) throw new Erro('Escolha a categoria.');
   const preco = d.preco === null ? null : Number(d.preco);
   if (preco !== null && (!Number.isInteger(preco) || preco < 1 || preco > 10_000_000)) throw new Erro('Preço inválido.');
-  const opcoes = [...new Set((Array.isArray(d.opcoes) ? d.opcoes : []).map((o) => texto(o, 60)).filter(Boolean))].slice(0, 12);
+  const opcoes = [...new Set((Array.isArray(d.opcoes) ? d.opcoes : []).map((o) => texto(o, 60)).filter(Boolean))].slice(0, 40);
   return { nome, marca: texto(d.marca, 60), categoria: d.categoria, preco, opcoes };
 }
 

@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Kai Nails e Store · Loja de Beleza em Tramandaí</title>
-  <meta name="description" content="Maquiagem, skincare, body splash e perfumes. Peça pelo site: tele-entrega em Tramandaí por R$ 5,00 ou retirada em Nova Tramandaí.">
+  <title>Kai Nails e Store · Beleza e Moda em Tramandaí</title>
+  <meta name="description" content="Maquiagem, skincare, perfumes, moda fitness e moda íntima. Peça pelo site: tele-entrega em Tramandaí por R$ 5,00 ou retirada em Nova Tramandaí.">
   <meta name="theme-color" content="#5c0a17">
   <meta property="og:title" content="Kai Nails e Store">
-  <meta property="og:description" content="Catálogo de beleza com tele-entrega em Tramandaí.">
+  <meta property="og:description" content="Beleza e moda com tele-entrega em Tramandaí.">
   <meta property="og:image" content="/img/compartilhar.png">
   <link rel="icon" href="/img/icone.png">
   <link rel="apple-touch-icon" href="/img/icone.png">
@@ -15,8 +15,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/estilo.css">
+  <link rel="stylesheet" href="/css/cinema.css">
 </head>
-<body>
+<body class="loja">
   <header class="topo">
     <a href="#inicio" class="marca">
       <img src="/img/logo-p.webp" alt="" width="46" height="48">
@@ -30,22 +31,40 @@
   </header>
 
   <main id="inicio">
-    <section class="capa">
+    <section class="heroi">
+      <canvas id="brilhos-capa" aria-hidden="true"></canvas>
       <p class="colecao">Coleção Dezembro 2026</p>
-      <img class="capa-logo" src="/img/logo.webp" alt="Kai Nails e Store">
-      <h1>Catálogo de Beleza</h1>
-      <p>Maquiagem, skincare, body splash e perfumes selecionados com carinho pra você.</p>
-      <ul class="vantagens">
-        <li>Tele-entrega em Tramandaí <b>R$ 5,00</b></li>
-        <li>Retirada na <b>Rua Sergipe, 1218</b></li>
-      </ul>
+      <div class="cena" id="cena">
+        <img class="capa-logo" src="/img/logo.webp" alt="Kai Nails e Store">
+      </div>
+      <h1>Beleza &amp; Moda</h1>
+      <p class="frase">Cosméticos, perfumes, moda fitness e moda íntima selecionados com carinho pra você.</p>
+      <div class="chamadas">
+        <button type="button" class="chamada" data-aba="beleza">Beleza</button>
+        <button type="button" class="chamada vazada" data-aba="moda">Moda Fitness &amp; Íntima</button>
+      </div>
+      <p class="dica3d">✦ Toque em qualquer foto para ver em 3D ✦</p>
     </section>
 
-    <nav class="filtros" aria-label="Categorias">
+    <div class="letreiro">
+      <div>
+        <span>Tele-entrega em Tramandaí R$ 5,00</span><span>Retirada na Rua Sergipe, 1218</span><span>Faço reservas</span>
+        <span aria-hidden="true">Tele-entrega em Tramandaí R$ 5,00</span><span aria-hidden="true">Retirada na Rua Sergipe, 1218</span><span aria-hidden="true">Faço reservas</span>
+      </div>
+    </div>
+
+    <div class="busca-area" id="inicio-catalogo">
       <label class="busca">
         <span class="so-leitor">Buscar produto por nome, marca ou número</span>
         <input type="search" id="busca" placeholder="Buscar por nome, marca ou número…" autocomplete="off">
       </label>
+    </div>
+
+    <nav class="filtros" id="filtros" aria-label="Seções da loja">
+      <div class="abas-loja">
+        <button type="button" data-aba="beleza" aria-pressed="true">💄 Beleza</button>
+        <button type="button" data-aba="moda" aria-pressed="false">👙 Moda Fitness &amp; Íntima</button>
+      </div>
       <div class="chips" id="chips"></div>
     </nav>
 
@@ -160,10 +179,29 @@
     </div>
   </dialog>
 
-  <dialog class="zoom" id="zoom">
-    <button type="button" class="fechar" data-fechar aria-label="Fechar">✕</button>
-    <img id="zoom-img" alt="">
-    <p id="zoom-nome"></p>
+  <dialog class="vitrine" id="vitrine" aria-labelledby="v-nome">
+    <canvas id="brilhos-vitrine" aria-hidden="true"></canvas>
+    <div class="vitrine-topo">
+      <p>Vitrine 3D</p>
+      <div>
+        <button type="button" class="vidro" id="v-carrinho" hidden></button>
+        <button type="button" class="vidro" data-fechar aria-label="Fechar" autofocus>✕</button>
+      </div>
+    </div>
+    <div class="vitrine-corpo">
+      <div class="palco">
+        <div class="quadro">
+          <canvas id="tela3d" role="img"></canvas>
+          <img id="foto-plana" alt="" hidden>
+          <video id="v-video" muted loop playsinline preload="metadata" hidden></video>
+          <p class="arraste" id="arraste">👆 arraste para girar</p>
+        </div>
+        <button type="button" class="vidro seta ant" data-ir="-1" aria-label="Produto anterior">‹</button>
+        <button type="button" class="vidro seta prox" data-ir="1" aria-label="Próximo produto">›</button>
+        <div class="miniaturas" id="miniaturas" hidden></div>
+      </div>
+      <div class="ficha" id="ficha" aria-live="polite"></div>
+    </div>
   </dialog>
 
   <noscript><p class="aviso">Ative o JavaScript para ver a loja ou peça pelo WhatsApp (51) 99987-1257.</p></noscript>

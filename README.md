@@ -30,10 +30,30 @@ Pronto. Teste: entre em `/admin`, esgote um produto e veja na loja.
 - **Esgotar pelo número:** digite `3, 12, 40` e toque em *Marcar esgotado*.
 - **Produtos com opções** (07, 16 e 49): dá para esgotar só uma opção (ex.: só o Shampoo).
 - **Editar:** nome, marca, preço, categoria, opções e foto.
-- **+ Novo produto:** recebe o próximo número automaticamente (52, 53…).
+- **+ Novo produto:** recebe o próximo número automaticamente (116, 117…).
 - **Pedidos:** atualizam sozinhos a cada 30 segundos. Mude a situação para
   Pago, Concluído ou Cancelado.
 - Marcar um pedido não altera o estoque: quando um produto acabar, esgote pelo número.
+
+## Moda Fitness & Íntima
+
+Fica na segunda aba da loja (link direto: acrescente `#moda` no fim do endereço).
+Os produtos estão em `lib/moda.js`, numerados de **101 a 115**, com fotos em
+`public/img/moda/` e vídeos em `public/video/`. Cosméticos continuam de 01 a 51.
+
+- Cada cor e tamanho pode ser esgotado separadamente no painel.
+- Em **Editar**, use `P, M, G` para tamanhos ou `Preta · M, Azul · G` para cor e tamanho.
+- Os **Nº 107** (conjunto) e **110** (tanga lisa) estão sem preço e aparecem como
+  "Consulte o preço". Coloque o valor em *Editar* para vender pelo site.
+- Algumas fotos e vídeos têm o preço escrito na imagem. Se mudar o preço no painel,
+  o texto da imagem não muda.
+
+## Vitrine 3D
+
+Tocar na foto abre o produto em 3D (arraste para girar). É um relevo feito a partir da
+própria foto, com um mapa de profundidade em `public/img/d/` (gerado com o modelo
+Depth Anything V2 Small). Não é um giro de 360°: a foto só mostra a frente.
+Produtos novos ou com foto trocada pelo painel usam um volume suave, mais simples.
 
 ## Testar no computador
 
